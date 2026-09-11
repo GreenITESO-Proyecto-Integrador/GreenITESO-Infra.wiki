@@ -26,3 +26,9 @@ La conexión directa de administración a dev se verificó con psql y TLS 1.3. N
 Para trabajar localmente: [PR 29 y guía de desarrollo](https://github.com/GreenITESO-Proyecto-Integrador/GreenITESO-Backend/pull/29).
 
 Diagrama 5 de Notion: párrafo operativo actualizado con IDs Neon, roles verificados y pendientes GCP el 2026-09-11. El mapeo main → production se conserva según la arquitectura.
+
+## Política de ramas y reset
+
+Fernando Ramos (`luci-efe`) es el operador de Infra para crear/eliminar ramas; suplente pendiente. Los desarrolladores usan PostgreSQL local y no necesitan crear ramas Neon. No se automatizan previews por PR en este proyecto Free. Una rama efímera para un ensayo de recuperación requiere objetivo explícito, expiración y evidencia antes de retirarla.
+
+Sólo dev puede resetearse desde staging, con una ventana acordada y aviso a los tres equipos, después de preservar trabajo pendiente. Nunca se resetean staging ni production. No se realizó ningún reset durante estas tareas. Un reset copia datos y roles del origen: antes de reconectar dev, revisar roles específicos, permisos y referencias de credenciales; no reutilizar automáticamente las credenciales heredadas de staging. Las migraciones aprobadas se versionan en Django, no se extraen del estado mutable de una rama cloud.
