@@ -20,7 +20,9 @@ La conexión directa de administración a dev se verificó con psql y TLS 1.3. N
 
 - Configuración GCP, Secret Manager y pruebas desde los servicios de cada ambiente.
 - Roles runtime/migrador y comprobación de aislamiento mediante autenticación real.
-- Actualización del diagrama 5 en Notion; el cliente mostró una página vacía y no se modificó.
+- Integración efectiva del pipeline propuesto con las ramas Git: dev → dev, staging → staging, main → production.
 - Aplicación del esquema sólo después de revisar y aprobar las decisiones de dominio pendientes.
 
 Para trabajar localmente: [PR 29 y guía de desarrollo](https://github.com/GreenITESO-Proyecto-Integrador/GreenITESO-Backend/pull/29).
+
+Diagrama 5 de Notion: párrafo operativo actualizado con IDs Neon, roles verificados y pendientes GCP el 2026-09-11. El mapeo main → production se conserva según la arquitectura.
