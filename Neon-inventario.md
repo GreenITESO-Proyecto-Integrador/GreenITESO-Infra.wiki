@@ -2,7 +2,26 @@
 
 Verificado: **2026-09-10**, mediante la consola autenticada y Neon CLI **4.16.0**. Ticket: [Infra #1](https://github.com/GreenITESO-Proyecto-Integrador/GreenITESO-Infra/issues/1).
 
-## Inventario observado
+## Estado actualizado — 2026-09-14
+
+Neon CLI confirmó hoy las ramas `dev`, `staging` y `production`; sus IDs están
+en [Ambientes Neon](Neon-ambientes). El registro inicial de abajo es histórico:
+**dev y staging ya fueron creadas**. La evidencia posterior documenta roles,
+credenciales de app/migrador y 31 migraciones en dev/staging; production y las
+pruebas desde Cloud Run conservan pendientes. Consulta la
+[evidencia de nombres y grants](https://github.com/GreenITESO-Proyecto-Integrador/GreenITESO-Infra/blob/main/neon-db/docs/evidence/domain-table-names-2026-09-12.md).
+
+Git usa `dev → preprod → prod`; no existe una rama Git `staging`. GitHub lista
+Environments `dev`, `preprod`, `staging`, `production` y `copilot` (herramienta).
+Un Environment no demuestra un despliegue ni crea una rama Neon: la API sigue
+mostrando sólo las tres ramas Neon citadas. Se debe acordar/configurar la
+correspondencia antes de activar el CD. La variable de repositorio
+`CLOUD_DEPLOYMENT_ENABLED` sigue ausente; no se habilitaron despliegues.
+
+Para compañeros: [recorrido local completo](https://github.com/GreenITESO-Proyecto-Integrador/GreenITESO-Backend/blob/dev/docs/database-walkthrough.md).
+No requiere Neon CLI ni credenciales cloud. Suplente de Fernando: pendiente.
+
+## Inventario observado el 2026-09-10 (histórico)
 
 | Campo | Valor verificado |
 | --- | --- |
@@ -26,7 +45,10 @@ Verificado: **2026-09-10**, mediante la consola autenticada y Neon CLI **4.16.0*
 
 Fuentes: [consola del proyecto](https://console.neon.tech/app/projects/cool-mouse-83825858), [ramas](https://console.neon.tech/app/projects/cool-mouse-83825858/branches), consultas verificadas abajo. La consola redondea el uso a 0 y advierte retrasos en métricas; eso no implica almacenamiento vacío.
 
-## Tres ambientes acordados; CI/CD aún no coincide
+## Observación inicial de CI/CD — 2026-09-10 (histórica)
+
+**Registro sustituido: no seguir este flujo antiguo ni crear ramas test/main.**
+Para trabajo actual utiliza la sección de estado actualizado y el recorrido Backend.
 
 Fernando ratificó el **2026-09-10** mantener tres ambientes. El mapeo objetivo de T3 sigue siendo:
 
@@ -50,7 +72,7 @@ Verificación del backend: rama predeterminada `dev`, commit [`37e4809baf546d221
 
 ## Instalación reproducible (solo Infra)
 
-Versión fijada en [`.neon-cli-version`](https://github.com/GreenITESO-Proyecto-Integrador/GreenITESO-Infra/blob/5188f5d/.neon-cli-version). Probada en macOS con Node **22.23.1** y npm **10.9.8**. El paquete exige Node >=20.19.0.
+Versión fijada en [`.neon-cli-version`](https://github.com/GreenITESO-Proyecto-Integrador/GreenITESO-Infra/blob/main/neon-db/.neon-cli-version). Probada en macOS con Node **22.23.1** y npm **10.9.8**. El paquete exige Node >=20.19.0.
 
 ```bash
 npm install -g neon@4.16.0
@@ -59,7 +81,7 @@ neon login
 neon link --project-id cool-mouse-83825858 --branch production --context-file .neon --no-env-pull -y
 ```
 
-Ejecutar desde la raíz de Infra. `--context-file .neon` evita reutilizar contexto en un directorio padre. **`--no-env-pull` es deliberado:** la versión actual descarga variables como `DATABASE_URL` por defecto; el inventario no necesita contraseñas. No usar `--no-checks`: esta vinculación fue validada contra la API.
+En la estructura actual, ejecutar desde `neon-db/` del repositorio Infra. `--context-file .neon` evita reutilizar contexto en un directorio padre. **`--no-env-pull` es deliberado:** la versión actual descarga variables como `DATABASE_URL` por defecto; el inventario no necesita contraseñas. No usar `--no-checks`: esta vinculación fue validada contra la API.
 
 `production` aquí es un destino explícito para vinculación y lectura del inventario; no autoriza cambios de esquema o datos. Los comandos dirigidos a una rama deben llevar proyecto y rama explícitos, aunque exista contexto local. Los listados de inventario a nivel proyecto llevan el Project ID.
 

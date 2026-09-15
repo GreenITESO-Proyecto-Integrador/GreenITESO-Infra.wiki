@@ -93,7 +93,7 @@ Responsable inicial de seguimiento: **Fernando Ramos (`luci-efe`)**, actual asig
 
 - Registrar consumo del periodo, horas-compute, storage, transferencia y número de ramas.
 - Proyectar cierre de mes y comparar con los umbrales, anotando días efectivos de actividad para no extrapolar una semana ociosa como piloto representativo.
-- Registrar resultados warm/cold y fallos de conexión/migración cuando staging exista.
+- Registrar resultados warm/cold y fallos de conexión/migración cuando el servicio de staging esté desplegado.
 - Nombrar siguiente responsable y anotar acción con fecha si hay riesgo.
 
 ## Estado de aceptación

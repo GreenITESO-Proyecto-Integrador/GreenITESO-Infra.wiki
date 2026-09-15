@@ -10,22 +10,35 @@ Verificación: 2026-09-11. Proyecto `cool-mouse-83825858`, PostgreSQL 18, AWS Oh
 
 Dev y staging se crearon desde production con rango 0.25–1 CU, sin expiración y suspensión global de cinco minutos. Production conserva 0.25–2 CU. El desarrollo local usa PostgreSQL 18 en Docker, independiente de estas ramas.
 
-Las ramas nuevas heredan roles y datos del padre. Aún falta verificar los roles SQL exclusivos por ambiente y sus credenciales; crear ramas no equivale a aislar las credenciales heredadas.
+## Estado actualizado — 2026-09-14
 
-El backend conserva cuatro ramas/workflows antiguos (`dev/test/preprod/prod`), pero no hay evidencia de cuatro despliegues configurados. GitHub muestra `dev` como Environment de aplicación y `copilot` para herramientas. El [PR 30 del backend](https://github.com/GreenITESO-Proyecto-Integrador/GreenITESO-Backend/pull/30) propone alinear el pipeline con dev/staging/production; sigue en borrador y no se ha desplegado en GCP.
+El listado Neon CLI de hoy confirmó exactamente las tres ramas de la tabla.
+La evidencia publicada de renombres del 2026-09-12 registró 21 tablas y 31
+migraciones en dev/staging, con roles app pooled y migrador directo y grants
+verificados. Es evidencia desde contenedores locales, no desde Cloud Run.
+[Bootstrap](https://github.com/GreenITESO-Proyecto-Integrador/GreenITESO-Infra/blob/main/neon-db/docs/evidence/neon-schema-2026-09-11.md) ·
+[Renombres](https://github.com/GreenITESO-Proyecto-Integrador/GreenITESO-Infra/blob/main/neon-db/docs/evidence/domain-table-names-2026-09-12.md).
+No se volvió a ejecutar una migración cloud en esta revisión.
 
-La conexión directa de administración a dev se verificó con psql y TLS 1.3. No constituye aceptación de conectividad desde Cloud Run ni de las migraciones de dominio.
+Las ramas de promoción Git son `dev → preprod → prod`. GitHub Environments:
+`dev`, `preprod`, `staging`, `production` y `copilot`. No hay rama Git `staging`
+ni rama Neon `preprod`. El reusable de despliegue acepta dev/staging/production,
+mientras los callers heredados usan preprod/prod; esa correspondencia aún debe
+alinearse antes de activar CD. La mera existencia de un Environment no demuestra
+que el servicio GCP esté provisionado. PR30 sigue en borrador y los despliegues
+continúan opt-in/deshabilitados.
 
 ## Trabajo pendiente
 
-- Configuración GCP, Secret Manager y pruebas desde los servicios de cada ambiente.
-- Roles runtime/migrador y comprobación de aislamiento mediante autenticación real.
-- Integración efectiva del pipeline propuesto con las ramas Git: dev → dev, staging → staging, main → production.
-- Aplicación del esquema sólo después de revisar y aprobar las decisiones de dominio pendientes.
+- Configuración GCP, Secret Manager y pruebas desde servicios desplegados.
+- Autenticación/aislamiento completos entre ambientes y aceptación de production.
+- Alinear los nombres de ramas, callers y ambientes; integrar/revisar PR30.
+- Ensayo histórico de recuperación (T8), mediciones warm/cold (T6) y coordinación.
 
-Para trabajar localmente: [PR 29 y guía de desarrollo](https://github.com/GreenITESO-Proyecto-Integrador/GreenITESO-Backend/pull/29).
+El esquema núcleo ya fue aprobado y aplicado en dev/staging. Los seeds de PR33,
+las políticas de servicio pendientes y production no se consideran completados.
 
-Diagrama 5 de Notion: párrafo operativo actualizado con IDs Neon, roles verificados y pendientes GCP el 2026-09-11. El mapeo main → production se conserva según la arquitectura.
+Para iniciar sin credenciales Neon: [recorrido de Backend](https://github.com/GreenITESO-Proyecto-Integrador/GreenITESO-Backend/blob/dev/docs/database-walkthrough.md).
 
 ## Política de ramas y reset
 

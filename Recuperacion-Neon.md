@@ -48,7 +48,7 @@ ventana visible.
    suministrado por Backend ([PR34 y guía](https://github.com/GreenITESO-Proyecto-Integrador/GreenITESO-Backend/pull/34)). `db_recovery_verify --write-baseline` captura la evidencia previa y `--baseline` compara la rama restaurada. Debe comprobar: migraciones esperadas, conteos de
    tablas, claves foráneas, un `ActionLog` aprobado/pending/rejected, la
    atribución a clanes congelada y la suma de puntos histórica.
-7. Guarda en `docs/evidence/` (o en el ticket de operaciones, solo metadatos aptos para publicación) el
+7. Guarda en `neon-db/docs/evidence/` (o en el ticket de operaciones, solo metadatos aptos para publicación) el
    timestamp, branch ID, duración, resultado y el hash de la consulta/script.
    No guardes la cadena de conexión.
 8. Elimina la rama desechable cuando el operador y el revisor hayan aceptado
