@@ -14,27 +14,13 @@ La configuración observada el 2026-09-11 fijaba `dev` y `staging` en 0.25–1 C
 
 Free suspende computes tras unos cinco minutos de inactividad. La configuración API `suspend_timeout_seconds=0` significa usar el default del plan. La ventana observada de PITR es 6 h y no equivale a snapshots archivales. No se configuró un snapshot schedule verificado ni se ejecutó restore/PITR.
 
-La documentación vigente de planes de Neon indica 1 día de historial UI de métricas para Free; este proyecto es `free_v3`. Confirmar la retención visible y guardar observaciones fuera del dashboard para comparar periodos.
-
 ## Escenarios y protocolo
 
 Estimación ilustrativa del piloto (100 usuarios, desarrollo local fuera de Neon): `CU-h = CU promedio × horas activas`. Dev: 4 h/día × 20 días × 0.25 CU = 20 CU-h; staging: 2 × 12 × 0.25 = 6; production: 4 × 20 × 0.25 = 20. Total base 46 CU-h; reserva del 25% = 57.5 CU-h. Añadir tiempo despierto tras consultas (hasta cinco minutos por sesión) si no está contado.
 
 Sensibilidad: mismas 184 horas a 0.5 CU = 92 CU-h (115 con reserva); tres computes 24/7 durante 30 días a 0.25 CU = 540 CU-h; uno activo todo el mes = 180. A 0.25 CU, 100 CU-h dan 400 horas-compute agregadas. Polling/keep-alive puede impedir suspensión.
 
-Hipótesis iniciales: no más de 100 MB por ambiente (300 MB total, no predicción); medir índices/tablas tras seed y uso. Mantener evidencia fotográfica fuera de PostgreSQL. Transferencia SQL estimada: 100 usuarios × 20 peticiones/día × 30 días × 20 KB = 1.2 GB; añadir 0.8 GB de margen para un objetivo preliminar de 2 GB/mes. Ejemplo de riesgo: 100 usuarios, 8 h/día × 20 días, polling cada 30 s y 2 KB por sondeo = 3.84 GB solo en polling. SQL transferido no se infiere del tamaño JSON HTTP.
-
-Umbrales propuestos, no alertas instaladas: revisar si proyección mensual >80 CU-h o >4 GB, storage >400 MB, o P95 caliente/frío >500 ms (NFR-PERF-01). No declarar cumplimiento usando solo mediciones calientes. Reducir polling/trabajo cloud y usar PostgreSQL local; cualquier upgrade requiere decisión presupuestaria. Nunca borrar históricos ni resetear staging/production para ahorrar cuotas. Al agotar cómputo o transferencia, Free puede suspender el compute hasta el siguiente periodo o un upgrade; alcanzar el tope de almacenamiento bloquea operaciones que aumenten datos. Decidir antes de llegar al límite.
-
-Cuando exista runtime: medir Cloud Run y Neon por separado con la imagen de piloto y rol app por pooler. Una consulta trivial no demuestra P95 de aplicación. Warm: calentar documentadamente y recoger ≥100 muestras. Cold: ≥30 arranques independientes después de confirmar suspensión Neon (>5 min sin consultas), anotando estado frío/caliente de Cloud Run; no contar solicitudes posteriores del mismo arranque como nuevas muestras cold. Registrar región, commit, dataset, errores, timeouts, P50/P95; ordenar muestras y calcular posición `ceil(0.95 × n)`. No descartar errores ni registrar tokens, URLs con contraseña o datos personales. Pocos datos son evidencia inicial, no garantía estadística. Región Cloud Run y latencia siguen sin verificar; hoy no hay mediciones de runtime.
-
-Revisión semanal propuesta (sin automatización): Fernando Ramos (`luci-efe`) es el responsable actualmente asignado a T6; suplente pendiente y rotación por sprint por acordar. Registrar consumo/proyección, cómputo, almacenamiento, transferencia, ramas y riesgos, anotando días activos para no extrapolar una semana ociosa; añadir latencias en frío/caliente cuando exista staging y acordar el siguiente responsable con fecha.
-
-## Pruebas pendientes
-
-- Medir Cloud Run + Neon staging (warm/cold, región y p95) cuando GCP/runtime estén configurados.
-- Hacer ensayo PITR en rama desechable y documentar RPO/RTO; no escribir en production.
-- Formalizar el monitoreo semanal (T16) y actuar antes de agotar cuotas.
+Hipótesis de almacenamiento: no más de 100 MB por ambiente (300 MB total, no predicción); medir índices/tablas tras seed y uso. Mantener evidencia fotográfica fuera de PostgreSQL.
 
 Hipótesis de transferencia **de resultados SQL desde Neon**, no tamaño de respuestas HTTP: 100 usuarios × 20 peticiones/día × 30 días × 20 KB agregados de resultados SQL por petición = **1.2 GB/mes**. Reservar 0.8 GB para dev/staging, verificaciones y sobrecarga da un objetivo inicial de **2 GB/mes**. Consultas extra de ORM, joins, polling o filas innecesarias invalidan este supuesto.
 
@@ -50,7 +36,7 @@ Los umbrales siguientes son una propuesta operativa para el piloto, no alertas y
 | Almacenamiento >400 MB o crecimiento proyectado por encima de 500 MB | Medir tablas/índices y ramas; limpiar solo datos sintéticos o ramas efímeras autorizadas. Nunca resetear staging/production ni perder histórico para ahorrar |
 | Incidente descubierto fuera de la ventana de restore | T8 debe probar recuperación con datos y documentar RPO/RTO. Si seis horas son insuficientes, acordar respaldo adicional o plan con mayor retención antes del piloto |
 | P95 frío o caliente >500 ms | Medir Cloud Run y Neon por separado, revisar región/consultas y costo de mantener compute disponible en un plan compatible; no declarar cumplimiento usando solo mediciones calientes |
-| CI/CD de cuatro etapas frente a tres acordadas | Corregir el mapeo de despliegue antes de ramas/secretos; no crear una cuarta rama como solución implícita |
+| Rama Git `main` ausente en la consulta actual, con cuatro workflows en el inventario histórico | Resolver Infra #15 y controlar/desactivar workflows/triggers legacy antes de recrear o usar `main`; no asumir que `main` fue borrada |
 
 Free puede suspender compute al agotar cómputo o transferencia hasta el siguiente periodo o upgrade; alcanzar almacenamiento también bloquea operaciones que lo aumenten. No esperar a alcanzar el 100% para decidir. Cualquier upgrade requiere una decisión de presupuesto; no se contrató ninguno.
 
@@ -89,5 +75,4 @@ Responsable inicial de seguimiento: **Fernando Ramos (`luci-efe`)**, actual asig
 - [ ] Evidencia de mediciones warm/cold registrada.
 - [x] Publicación en [wiki](https://github.com/GreenITESO-Proyecto-Integrador/GreenITESO-Infra/wiki/Neon-cuotas); habilitado tras hacer público el repositorio por decisión del usuario.
 
-T6 permanece abierto: no confundir el inventario temprano con las pruebas del piloto.
-El inventario de límites está documentado, pero no existen mediciones del runtime staging.
+T6 permanece abierto: el inventario de límites está documentado, pero aún no hay mediciones del runtime staging.

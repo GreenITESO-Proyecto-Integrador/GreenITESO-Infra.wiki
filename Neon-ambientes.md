@@ -28,6 +28,7 @@ El bootstrap Django del 2026-09-11 aplicó 28 migraciones en `dev` y `staging`. 
 4. Configurar credenciales seguras con roles separados app/migrator y aprobación de release.
 5. Probar la misma imagen y migración en preprod; validar la desviación de esquema de production, recuperación/PITR y reversión o arreglo hacia adelante.
 6. Obtener autorización explícita antes de cualquier migración production.
+
 El desarrollo local sin credenciales Neon está documentado en el [recorrido de Backend](https://github.com/GreenITESO-Proyecto-Integrador/GreenITESO-Backend/blob/dev/docs/database-walkthrough.md). Configuración GCP, Secret Manager y pruebas de servicios desplegados siguen pendientes; el esquema núcleo ya aplicado en `dev`/`staging` no significa que PR33, las políticas de servicio o la aceptación de production estén completados.
 
 GCP no bloquea las pruebas PostgreSQL en CI, el diseño del control de migraciones ni la preparación local; sí bloquea Cloud Run, Secret Manager y las mediciones del entorno de ejecución.
