@@ -1,6 +1,6 @@
 # Recuperación de base de datos (T8)
 
-Estado: procedimiento propuesto publicado para revisión; ensayo histórico pendiente. Fuente: [Infra PR18](https://github.com/GreenITESO-Proyecto-Integrador/GreenITESO-Infra/pull/18).
+Actualizado **2026-09-24**. Estado: procedimiento propuesto; ensayo PITR en rama desechable pendiente, sin tocar `production`. Guía complementaria: [snapshot inmutable de Infra](https://github.com/GreenITESO-Proyecto-Integrador/GreenITESO-Infra/blob/3f66603fbff2ce3c15f8a58bb966cb289403dbd0/neon-db/docs/database-recovery.md). Fuente inicial: [Infra PR18](https://github.com/GreenITESO-Proyecto-Integrador/GreenITESO-Infra/pull/18).
 
 Este runbook describe cómo inspeccionar y probar una recuperación de Neon sin
 tocar `production`. La prueba obligatoria se hará con datos sintéticos
@@ -12,10 +12,10 @@ haya ejecutado.
 - Operador primario: Fernando Ramos (`luci-efe`); suplente pendiente.
 - Revisor: Backend verifica conteos, claves foráneas y atribución histórica.
 - Aprobador: responsable del ambiente decide si se puede cambiar tráfico.
-- La restauración de PostgreSQL no recupera cuentas de Firebase ni objetos de
+- La restauración de PostgreSQL no recupera identidades de Microsoft Entra ni objetos de
   GCS; esos proveedores tienen sus propios procedimientos.
 
-El inventario verificado el 2026-09-10 registra Free y 21,600 segundos
+El inventario verificado el 2026-09-24 registra Free v3 y 21,600 segundos
 (6 horas), sujetos al límite de cambios del plan; consulta [cuotas](Neon-cuotas).
 Vuelve a verificar la ventana visible el día de la prueba. Esta ventana corta
 no garantiza recuperación de un incidente descubierto al día siguiente.
@@ -48,9 +48,11 @@ ventana visible.
    suministrado por Backend ([PR34 y guía](https://github.com/GreenITESO-Proyecto-Integrador/GreenITESO-Backend/pull/34)). `db_recovery_verify --write-baseline` captura la evidencia previa y `--baseline` compara la rama restaurada. Debe comprobar: migraciones esperadas, conteos de
    tablas, claves foráneas, un `ActionLog` aprobado/pending/rejected, la
    atribución a clanes congelada y la suma de puntos histórica.
-7. Guarda en `neon-db/docs/evidence/` (o en el ticket de operaciones, solo metadatos aptos para publicación) el
-   timestamp, branch ID, duración, resultado y el hash de la consulta/script.
-   No guardes la cadena de conexión.
+7. Guarda en evidencia interna con acceso restringido (o en el ticket solo
+   metadatos aptos para publicación) el timestamp, branch ID, duración,
+   resultado y hash de consulta/script. Para una página/ticket público, omite
+   IDs directos o sustitúyelos por alias no sensibles. No guardes la cadena de
+   conexión.
 8. Elimina la rama desechable cuando el operador y el revisor hayan aceptado
    la evidencia. Si la prueba falla, conserva la rama solo con aprobación y
    fecha de expiración, y abre una corrección.
@@ -63,7 +65,7 @@ Se selecciona un instante anterior al incidente, se restaura primero a una
 `recovery-*` desechable y Backend ejecuta las mismas validaciones del ensayo.
 Después, el aprobador elige entre corregir hacia adelante en la rama afectada
 o cambiar tráfico a la restauración; al cambiar de rama también deben rotarse
-las referencias de conexión y comprobar Firebase/GCS por separado.
+las referencias de conexión y comprobar Microsoft Entra/GCS por separado.
 
 La expectativa de RPO/RTO se registra con el resultado real, no con una
 suposición del plan. La automatización de respaldos lógicos y su retención no

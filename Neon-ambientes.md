@@ -1,47 +1,41 @@
-# Ambientes Neon — T3
+# Ambientes Neon — T3 / T15
 
-Verificación: 2026-09-11. Proyecto `cool-mouse-83825858`, PostgreSQL 18, AWS Ohio.
+Verificado **2026-09-24**. No se incluyen IDs de proyecto, rama o endpoint. Inventario complementario: [snapshot inmutable de Infra](https://github.com/GreenITESO-Proyecto-Integrador/GreenITESO-Infra/blob/3f66603fbff2ce3c15f8a58bb966cb289403dbd0/neon-db/docs/neon-inventario.md).
 
-| Ambiente | Rama | Branch ID | Endpoint |
-| --- | --- | --- | --- |
-| dev | dev | `br-wild-leaf-axhsrol6` | `ep-lively-brook-ax4n0pys` |
-| staging | staging | `br-long-band-axwyo7yx` | `ep-withered-cake-axk8vlfi` |
-| producción | production | `br-falling-forest-axgavkxc` | `ep-old-salad-axvsz82z` |
+## Mapeo acordado y estado
 
-Dev y staging se crearon desde production con rango 0.25–1 CU, sin expiración y suspensión global de cinco minutos. Production conserva 0.25–2 CU. El desarrollo local usa PostgreSQL 18 en Docker, independiente de estas ramas.
+| Ambiente | Rama Git | Entorno GitHub | Rama Neon | Estado |
+| --- | --- | --- | --- | --- |
+| Dev | `dev` | `dev` | `dev` | Ramas presentes; Git exige PR y dos aprobaciones; entorno sin protecciones |
+| Preprod | `preprod` | `preprod` | `staging` | Ramas presentes; Git exige PR pero cero aprobaciones mínimas; entorno sin protecciones |
+| Producción | `main` | `production` | `production` | Rama Neon presente; Git `main` no apareció en la consulta API del 2026-09-24; entorno requiere revisor y restringe a `main` |
 
-## Estado actualizado — 2026-09-14
+El entorno heredado `staging` sigue presente y permite la rama Git `staging`; no coincide con el objetivo. El inventario de Backend con fecha 2026-09-10 registró Git `main` y `test`; la consulta del 2026-09-24 ya no los encontró. El registro separado de GitHub Environments del 2026-09-10 solo mostraba `dev` y `copilot`, mientras `preprod`, `production` y el heredado `staging` aparecieron en la revisión del 2026-09-24. Cuándo y por qué cambió el inventario de ramas no está verificado; investigarlo antes del corte ([Infra #15](https://github.com/GreenITESO-Proyecto-Integrador/GreenITESO-Infra/issues/15)). No se modificaron políticas. `preprod` no exige aprobaciones mínimas, frente a dos en `dev`; es una brecha de promoción que debe resolverse. La rama `prod` se conserva sin cambiar su propósito y aún contiene el flujo heredado `deploy-prod`; su activación mediante una variable de organización no pudo verificarse. Revisar/deshabilitar esa ruta como parte del corte.
 
-El listado Neon CLI de hoy confirmó exactamente las tres ramas de la tabla.
-La evidencia publicada de renombres del 2026-09-12 registró 21 tablas y 31
-migraciones en dev/staging, con roles app pooled y migrador directo y grants
-verificados. Es evidencia desde contenedores locales, no desde Cloud Run.
-[Bootstrap](https://github.com/GreenITESO-Proyecto-Integrador/GreenITESO-Infra/blob/main/neon-db/docs/evidence/neon-schema-2026-09-11.md) ·
-[Renombres](https://github.com/GreenITESO-Proyecto-Integrador/GreenITESO-Infra/blob/main/neon-db/docs/evidence/domain-table-names-2026-09-12.md).
-No se volvió a ejecutar una migración cloud en esta revisión.
+## Migraciones y despliegues
 
-Las ramas de promoción Git son `dev → preprod → prod`. GitHub Environments:
-`dev`, `preprod`, `staging`, `production` y `copilot`. No hay rama Git `staging`
-ni rama Neon `preprod`. El reusable de despliegue acepta dev/staging/production,
-mientras los callers heredados usan preprod/prod; esa correspondencia aún debe
-alinearse antes de activar CD. La mera existencia de un Environment no demuestra
-que el servicio GCP esté provisionado. PR30 sigue en borrador y los despliegues
-continúan opt-in/deshabilitados.
+El control propuesto en Backend PR [#30](https://github.com/GreenITESO-Proyecto-Integrador/GreenITESO-Backend/pull/30) comprobaría un evento `push` exitoso cuyo commit corresponda exactamente a la fusión de una PR en su rama destino, revalidaría el SHA vigente y serializaría las migraciones. El PR está como borrador; aún no es un flujo de trabajo activo en la rama protegida. En la propuesta, la tarea no recibe credenciales para PR sin fusionar.
 
-## Trabajo pendiente
+No hay una ruta de despliegue verificada actualmente: los nuevos flujos no se han activado. La configuración GitHub revisada no muestra secretos Neon en el repositorio ni en sus entornos; los secretos de organización no se pudieron verificar. Cloud Run y Secret Manager requieren GCP, que aún no está disponible para validación. Los disparadores de Terraform Cloud Build permanecen deshabilitados por defecto. Inspeccionar el plan real antes de aplicarlo: `github_trigger_enabled=false` puede planificar la destrucción de un disparador GCP existente; no aplicar si el plan incluye destroy/replace sin aprobación explícita. Cambiar la rama objetivo de `prod` a `main` también puede actualizar o recrear el disparador, con riesgo de interrupción o de dejar una ruta inesperada; exigir revisión del plan y aprobación antes del cambio.
 
-- Configuración GCP, Secret Manager y pruebas desde servicios desplegados.
-- Autenticación/aislamiento completos entre ambientes y aceptación de production.
-- Alinear los nombres de ramas, callers y ambientes; integrar/revisar PR30.
-- Ensayo histórico de recuperación (T8), mediciones warm/cold (T6) y coordinación.
+El bootstrap Django del 2026-09-11 aplicó 28 migraciones en `dev` y `staging`. La evidencia de renombres del 2026-09-12 registró 31 entradas; el ledger consultado el 2026-09-24 registra 38 en cada una: cinco migraciones posteriores de `accounts`, más `feed.0001_initial` y `notifications.0001_initial`. El ledger confirma su presencia, pero no identifica quién o qué workflow las ejecutó; investigar esa escritura fuera de la ruta propuesta antes de aceptar T9 o dar por listo el release gate (Infra [#9](https://github.com/GreenITESO-Proyecto-Integrador/GreenITESO-Infra/issues/9)). La API comparó definiciones de tablas usando production como base, pero no se consultó su ledger; las notas históricas solo acreditan que en el bootstrap no se aplicaron aquellas migraciones de dominio ni semillas allí. Quedan diferencias no tabulares entre `dev`/`staging` por clasificar en T9. Usar PostgreSQL efímero para CI; no crear ramas Neon por PR. Los datos demo van solo en local/dev, nunca en preprod/production. Ver [Inventario](Neon-inventario).
 
-El esquema núcleo ya fue aprobado y aplicado en dev/staging. Los seeds de PR33,
-las políticas de servicio pendientes y production no se consideran completados.
+## Guardas previas a production
 
-Para iniciar sin credenciales Neon: [recorrido de Backend](https://github.com/GreenITESO-Proyecto-Integrador/GreenITESO-Backend/blob/dev/docs/database-walkthrough.md).
+1. Resolver la discrepancia de la rama `main` en [Infra #15](https://github.com/GreenITESO-Proyecto-Integrador/GreenITESO-Infra/issues/15), incluido qué workflows contenía la referencia histórica y cuál es el estado/plan actual.
+2. Desactivar o controlar la ruta heredada `prod`, los workflows de despliegue antiguos y cualquier disparador GCP existente; verificarlo antes de recrear o usar `main`. GCP sigue sin estar configurado para inspeccionar el estado real de triggers.
+3. Crear/proteger `main` desde un commit revisado que no contenga workflows de producción legacy activos. No hacer push a `main` hasta validar protección, gates y corte con el equipo.
+4. Configurar credenciales seguras con roles separados app/migrator y aprobación de release.
+5. Probar la misma imagen y migración en preprod; validar la desviación de esquema de production, recuperación/PITR y reversión o arreglo hacia adelante.
+6. Obtener autorización explícita antes de cualquier migración production.
+El desarrollo local sin credenciales Neon está documentado en el [recorrido de Backend](https://github.com/GreenITESO-Proyecto-Integrador/GreenITESO-Backend/blob/dev/docs/database-walkthrough.md). Configuración GCP, Secret Manager y pruebas de servicios desplegados siguen pendientes; el esquema núcleo ya aplicado en `dev`/`staging` no significa que PR33, las políticas de servicio o la aceptación de production estén completados.
 
-## Política de ramas y reset
+GCP no bloquea las pruebas PostgreSQL en CI, el diseño del control de migraciones ni la preparación local; sí bloquea Cloud Run, Secret Manager y las mediciones del entorno de ejecución.
 
-Fernando Ramos (`luci-efe`) es el operador de Infra para crear/eliminar ramas; suplente pendiente. Los desarrolladores usan PostgreSQL local y no necesitan crear ramas Neon. No se automatizan previews por PR en este proyecto Free. Una rama efímera para un ensayo de recuperación requiere objetivo explícito, expiración y evidencia antes de retirarla.
+## Política operativa de ramas y reset
 
-Sólo dev puede resetearse desde staging, con una ventana acordada y aviso a los tres equipos, después de preservar trabajo pendiente. Nunca se resetean staging ni production. No se realizó ningún reset durante estas tareas. Un reset copia datos y roles del origen: antes de reconectar dev, revisar roles específicos, permisos y referencias de credenciales; no reutilizar automáticamente las credenciales heredadas de staging. Las migraciones aprobadas se versionan en Django, no se extraen del estado mutable de una rama cloud.
+- Solo el operador de Infra crea o elimina ramas Neon; suplente pendiente. No se automatizan ramas por PR en este proyecto Free.
+- Solo `dev` puede resetearse desde `staging`, dentro de una ventana acordada, notificando a los tres equipos y preservando trabajo pendiente. Nunca resetear `staging` ni `production`.
+- No se realizó ningún reset durante las verificaciones documentadas aquí.
+- Después de un reset, verificar roles, grants y referencias de conexión: las ramas heredan estado/roles; no reutilizar credenciales heredadas de `staging`.
+- Versionar migraciones aprobadas en Django, nunca generarlas desde el estado mutable de una rama Neon. Una rama desechable de recuperación requiere propósito, expiración y evidencia antes de retirarla.

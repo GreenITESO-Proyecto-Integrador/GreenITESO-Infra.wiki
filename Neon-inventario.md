@@ -1,133 +1,54 @@
 # T1 — Inventario Neon y tooling de Infra
 
-Verificado: **2026-09-10**, mediante la consola autenticada y Neon CLI **4.16.0**. Ticket: [Infra #1](https://github.com/GreenITESO-Proyecto-Integrador/GreenITESO-Infra/issues/1).
+Verificado el **2026-09-24** mediante Neon CLI/API y GitHub API. Esta página omite identificadores; algunos documentos históricos enlazados y el historial de la wiki pueden contener resource IDs, que son metadatos no secretos. No se hizo una reescritura global del historial. Ticket: [Infra #1](https://github.com/GreenITESO-Proyecto-Integrador/GreenITESO-Infra/issues/1). Detalle complementario: [snapshot inmutable de Infra](https://github.com/GreenITESO-Proyecto-Integrador/GreenITESO-Infra/blob/3f66603fbff2ce3c15f8a58bb966cb289403dbd0/neon-db/docs/neon-inventario.md).
 
-## Estado actualizado — 2026-09-14
+## Inventario observado
 
-Neon CLI confirmó hoy las ramas `dev`, `staging` y `production`; sus IDs están
-en [Ambientes Neon](Neon-ambientes). El registro inicial de abajo es histórico:
-**dev y staging ya fueron creadas**. La evidencia posterior documenta roles,
-credenciales de app/migrador y 31 migraciones en dev/staging; production y las
-pruebas desde Cloud Run conservan pendientes. Consulta la
-[evidencia de nombres y grants](https://github.com/GreenITESO-Proyecto-Integrador/GreenITESO-Infra/blob/main/neon-db/docs/evidence/domain-table-names-2026-09-12.md).
-
-Git usa `dev → preprod → prod`; no existe una rama Git `staging`. GitHub lista
-Environments `dev`, `preprod`, `staging`, `production` y `copilot` (herramienta).
-Un Environment no demuestra un despliegue ni crea una rama Neon: la API sigue
-mostrando sólo las tres ramas Neon citadas. Se debe acordar/configurar la
-correspondencia antes de activar el CD. La variable de repositorio
-`CLOUD_DEPLOYMENT_ENABLED` sigue ausente; no se habilitaron despliegues.
-
-Para compañeros: [recorrido local completo](https://github.com/GreenITESO-Proyecto-Integrador/GreenITESO-Backend/blob/dev/docs/database-walkthrough.md).
-No requiere Neon CLI ni credenciales cloud. Suplente de Fernando: pendiente.
-
-## Inventario observado el 2026-09-10 (histórico)
-
-| Campo | Valor verificado |
+| Campo | Estado observado |
 | --- | --- |
-| Proyecto | GreenITESO |
-| Project ID | `cool-mouse-83825858` |
-| Organización | `org-twilight-lab-95420626` |
-| Cuenta propietaria | Cuenta de Neon de la organización (correo omitido del repositorio público) |
-| Dueño de la cuenta / responsable inicial | Fernando Ramos (`luci-efe`), confirmado por él el 2026-09-10 |
-| Responsable suplente | **Pendiente de nombramiento**; no se ha otorgado acceso a otra persona |
-| Base de datos | `neondb` |
-| Propietario SQL actual | `neondb_owner`; no confundirlo con los roles app/migrator pendientes de T13 |
-| PostgreSQL | **18** |
-| Región | `aws-us-east-2` — AWS US East 2 (Ohio) |
-| Rama existente | `production`, predeterminada, ID `br-falling-forest-axgavkxc` |
-| Ramas pendientes | `dev` y `staging` (T3) |
-| Compute de production | `ep-old-salad-axvsz82z`, read-write, observado `idle`, rango 0.25–2 CU |
-| Suspensión | API: `suspend_timeout_seconds=0`, que significa usar el valor global; Free usa 5 minutos de inactividad |
-| Retención configurada | `21600` segundos = 6 horas |
-| Tamaño lógico observado | 32,104,448 bytes (aprox. 30.6 MiB); no es una medición de datos del piloto |
-| Periodo de consumo reportado por API | 2026-09-08 13:36:31 UTC → 2026-10-01 00:00:00 UTC |
+| Proyecto / base | GreenITESO / `neondb` |
+| Plan, región, PostgreSQL | Free v3; AWS `us-east-2` (Ohio); PostgreSQL 18 |
+| Ramas Neon | `dev`, `staging`, `production`; `production` es la predeterminada |
+| Retención PITR | 21,600 s (6 h), además sujeta al límite de volumen del plan |
+| Ramas usadas / límite Free | 3 / 10 por proyecto; no crear ramas por PR |
+| Responsable y suplente | Fernando Ramos; suplente pendiente de nombramiento |
 
-Fuentes: [consola del proyecto](https://console.neon.tech/app/projects/cool-mouse-83825858), [ramas](https://console.neon.tech/app/projects/cool-mouse-83825858/branches), consultas verificadas abajo. La consola redondea el uso a 0 y advierte retrasos en métricas; eso no implica almacenamiento vacío.
+Los grants de roles least-privilege se verificaron en las tres ramas el **2026-09-11**. Los logins positivos app/migrador se probaron en `dev` y `staging`; las denegaciones entre ambientes siguen pendientes y production no tiene credenciales activas verificadas. La evidencia histórica está en [roles](https://github.com/GreenITESO-Proyecto-Integrador/GreenITESO-Infra/blob/3f66603fbff2ce3c15f8a58bb966cb289403dbd0/neon-db/docs/evidence/neon-roles-2026-09-11.md).
 
-## Observación inicial de CI/CD — 2026-09-10 (histórica)
+El bootstrap Django del **2026-09-11** aplicó 28 migraciones en `dev` y `staging`; esa evidencia indicó que entonces no se ejecutaron migraciones de dominio ni seeds en `production`. No se consultó el ledger de production en la revalidación actual. Ver [evidencia histórica de esquema](https://github.com/GreenITESO-Proyecto-Integrador/GreenITESO-Infra/blob/3f66603fbff2ce3c15f8a58bb966cb289403dbd0/neon-db/docs/evidence/neon-schema-2026-09-11.md).
 
-**Registro sustituido: no seguir este flujo antiguo ni crear ramas test/main.**
-Para trabajo actual utiliza la sección de estado actualizado y el recorrido Backend.
+En la revalidación del **2026-09-24**, la comparación de schema API usando `production` como base reportó 23 definiciones `CREATE TABLE` del esquema `public` presentes en `dev` y `staging` y ausentes de esa base; esto no fue una consulta SQL ni una inspección del ledger de production. La evidencia histórica registró 21 tablas públicas. Las dos tablas adicionales corresponden a modelos Backend posteriores: `feed_posts` y `notifications_notification`. Entre `dev` y `staging` no hubo altas/bajas de tablas, pero sí otras diferencias por clasificar. Un `SELECT` de `django_migrations` confirmó **38 filas en cada una** (`dev` y `staging`): 28 del bootstrap, 3 registros de renombre que elevaron el ledger a 31, y luego cinco migraciones de `accounts` más una de `feed` y una de `notifications`, total 38. Los **20 registros de migraciones de apps** (`accounts` 9, `actions` 5, `campaigns` 4, `feed` 1, `notifications` 1) coinciden con los 20 archivos de Backend `dev` SHA `7395cf7252543536091301eefde80f2297c3dab0`; las otras 18 filas son migraciones built-in de Django. `feed.0001_initial` y `notifications.0001_initial` figuran aplicadas el **2026-09-24** en ambos ambientes; se desconoce qué workflow/actor las aplicó ([Infra #9](https://github.com/GreenITESO-Proyecto-Integrador/GreenITESO-Infra/issues/9)). Estos datos no prueban paridad total. La API reportó `written_data_bytes=0` para el periodo desde 2026-09-08; no es auditoría de escritura. Seguimiento: [Infra #9](https://github.com/GreenITESO-Proyecto-Integrador/GreenITESO-Infra/issues/9).
 
-Fernando ratificó el **2026-09-10** mantener tres ambientes. El mapeo objetivo de T3 sigue siendo:
+## Mapeo objetivo y controles actuales
 
-| Ambiente objetivo | Cloud Run previsto en T3 | Rama Neon | Estado Neon |
+| Ambiente | Git / GitHub Environment objetivo | Neon | Situación actual |
 | --- | --- | --- | --- |
-| Desarrollo desplegado | `greeniteso-dev` | `dev` | No creada |
-| Staging | `greeniteso-staging` | `staging` | No creada |
-| Producción | `greeniteso-prod` | `production` | Existe |
+| Desarrollo | `dev` / `dev` | `dev` | Git branch protegida con PR y dos aprobaciones; Environment `dev` sin protecciones |
+| Preproducción | `preprod` / `preprod` | `staging` | Git branch protegida, cero aprobaciones mínimas; Environment `preprod` sin protecciones |
+| Producción | `main` / `production` | `production` | Git `main` no apareció en la API del 2026-09-24; Environment requiere revisor y solo permite `main` |
 
-**Desarrollo local** significa PostgreSQL en devcontainer, no la rama cloud `dev`.
+El inventario Backend de `37e4809` del 2026-09-10 registró las ramas Git `main` y `test` (y `main` con cuatro workflows de despliegue); la consulta del 2026-09-24 no las encontró. Cuándo y por qué dejaron de aparecer no está verificado. El inventario de Environments del 2026-09-10 solo registró `dev` y `copilot`; `preprod`, `production` y `staging` se observaron el 2026-09-24. No atribuir cambios sin evidencia; investigar la discrepancia antes del corte ([Infra #15](https://github.com/GreenITESO-Proyecto-Integrador/GreenITESO-Infra/issues/15)).
 
-Verificación del backend: rama predeterminada `dev`, commit [`37e4809baf546d22154f51dd5373e42eeefd6464`](https://github.com/GreenITESO-Proyecto-Integrador/GreenITESO-Backend/tree/37e4809baf546d22154f51dd5373e42eeefd6464).
+GitHub conserva además el Environment `staging`, que permite la rama Git `staging`; es legacy y no coincide con el mapeo objetivo. No se cambiaron reglas. La rama `prod` también se conserva sin repurposing. Antes del corte a `main`, conciliar las reglas y deshabilitar de forma verificable cualquier despliegue legacy.
 
-- [Documentación de despliegue](https://github.com/GreenITESO-Proyecto-Integrador/GreenITESO-Backend/blob/37e4809baf546d22154f51dd5373e42eeefd6464/docs/deployment.md): cuatro etapas `dev → test → preprod → prod`.
-- [Workflows](https://github.com/GreenITESO-Proyecto-Integrador/GreenITESO-Backend/tree/37e4809baf546d22154f51dd5373e42eeefd6464/.github/workflows): `deploy-dev.yml`, `deploy-test.yml`, `deploy-preprod.yml`, `deploy-prod.yml`; `promote.yml` ofrece `test`, `preprod`, `prod`.
-- Git branches remotas: `dev`, `main`, `test`, `preprod`, `prod`. `main` también contiene los cuatro workflows de despliegue.
-- La API de GitHub Environments devuelve únicamente `dev`. Un workflow o branch no demuestra que exista el servicio cloud correspondiente.
-- La región Cloud Run se toma de `secrets.GCP_REGION`; no se leyó su valor ni se verificó la región desplegada. Una ejecución verde tampoco prueba despliegue: el workflow puede omitirlo cuando falta configuración.
+Backend PR [#30](https://github.com/GreenITESO-Proyecto-Integrador/GreenITESO-Backend/pull/30) propone migraciones post-merge verificadas, serializadas y con SHA probado, pero sigue en draft; no es un workflow activo en la rama protegida. No hay secretos Neon a nivel repo/environment; org-level no fue verificado. El release de Cloud Run requiere GCP, todavía no verificado. PR [#33](https://github.com/GreenITESO-Proyecto-Integrador/GreenITESO-Backend/pull/33) (seed manual sólo dev) también sigue en draft contra `dev`. Los drafts [#34](https://github.com/GreenITESO-Proyecto-Integrador/GreenITESO-Backend/pull/34) (verificador) y [#99](https://github.com/GreenITESO-Proyecto-Integrador/GreenITESO-Backend/pull/99) (zona horaria) están actualmente basados en `feat/database-release-workflow` del PR #30, no directamente en `dev`; deben promoverse/rebasarse coordinadamente. PR #93 de Entra ID se fusionó en Backend `dev` el 2026-09-22; el runtime desplegado no está verificado.
 
-**Acción pendiente de coordinación Backend/Infra:** alinear workflows, promoción, documentación y GitHub Environments con los tres ambientes acordados antes de conectar T3/T4/T15. No asignar silenciosamente dos ambientes distintos a una misma rama Neon. Esta revisión no modifica el pipeline.
+## Uso seguro del CLI
 
-## Instalación reproducible (solo Infra)
+### Instalación reproducible (solo Infra)
 
-Versión fijada en [`.neon-cli-version`](https://github.com/GreenITESO-Proyecto-Integrador/GreenITESO-Infra/blob/main/neon-db/.neon-cli-version). Probada en macOS con Node **22.23.1** y npm **10.9.8**. El paquete exige Node >=20.19.0.
+Solo el operador de Infra necesita Neon CLI; Backend y CI local usan PostgreSQL 18. Instalar la versión fijada (`neon@4.16.0`, [`.neon-cli-version`](https://github.com/GreenITESO-Proyecto-Integrador/GreenITESO-Infra/blob/main/neon-db/.neon-cli-version)). Ejecutar desde `neon-db/` del checkout Infra.
 
 ```bash
-npm install -g neon@4.16.0
-neon --version
-neon login
-neon link --project-id cool-mouse-83825858 --branch production --context-file .neon --no-env-pull -y
+neon link --project-id "$NEON_PROJECT_ID" --branch production --context-file .neon --no-env-pull -y
 ```
 
-En la estructura actual, ejecutar desde `neon-db/` del repositorio Infra. `--context-file .neon` evita reutilizar contexto en un directorio padre. **`--no-env-pull` es deliberado:** la versión actual descarga variables como `DATABASE_URL` por defecto; el inventario no necesita contraseñas. No usar `--no-checks`: esta vinculación fue validada contra la API.
+Este vínculo a `production` es únicamente para inventario/lectura; no autoriza cambios de esquema o datos. `.neon` se mantiene ignorado para evitar que un contexto predeterminado de production se propague a otros checkouts.
 
-`production` aquí es un destino explícito para vinculación y lectura del inventario; no autoriza cambios de esquema o datos. Los comandos dirigidos a una rama deben llevar proyecto y rama explícitos, aunque exista contexto local. Los listados de inventario a nivel proyecto llevan el Project ID.
+Usar proyecto y rama explícitos en operaciones. `.neon` y credenciales permanecen fuera del repositorio; `neon env pull` no es requisito de CI ni de desarrollo local.
 
-El resultado comprobado de `link` fue:
+`--no-env-pull` es deliberado: Neon CLI puede copiar variables como `DATABASE_URL` al entorno local. El login solicita permisos amplios de administración de proyecto/organización y debe usarse solo con autorización explícita. Se guarda fuera del repo en `~/.config/neon/credentials.json` (permiso observado `0600`) y no debe copiarse a repositorios, tickets o logs. Para CLI 4.16.0, `neon endpoints list` no existe; la verificación de endpoints requirió la llamada API GET documentada en el snapshot enlazado arriba. Los IDs de proyecto se obtienen de la consola/credenciales aprobadas, nunca se inventan. `.gitignore` debe excluir `.neon`, `.env`, credenciales y `node_modules`, permitiendo `.env.example`.
 
-```text
-Linked .neon:
-  orgId:     org-twilight-lab-95420626
-  projectId: cool-mouse-83825858
-  branch:    production
-INFO: Skipped env pull (--no-env-pull).
-```
+## Aceptación
 
-Fuentes del proveedor: [paquete oficial](https://www.npmjs.com/package/neon/v/4.16.0), [login](https://neon.com/docs/cli/login), [link](https://neon.com/docs/cli/link).
-
-## Credenciales y alcance
-
-- El login del CLI solicita permisos amplios de administración de proyectos y organizaciones. Fernando autorizó expresamente el consentimiento para este trabajo. No es la credencial SQL de la aplicación.
-- El CLI almacena credenciales en `~/.config/neon/credentials.json`, fuera del repositorio; permisos verificados **0600** (`-rw-------`). No copiar ese archivo al repo, tickets o logs.
-- `.neon` contiene IDs/contexto, no tokens. Se mantiene ignorado para evitar que el contexto local predeterminado de production se propague a otros checkouts.
-- `.gitignore` excluye `.neon`, sus variantes, `.env`, `.env.*`, archivos de credenciales y `node_modules`; permite `.env.example` sin secretos.
-- No se descargaron cadenas de conexión, no se crearon API keys manuales, roles ni ramas y no se ejecutaron consultas SQL o migraciones.
-- **Los desarrolladores y CI local no necesitan Neon CLI ni login.** T7 usará PostgreSQL 18 local. `neon init`, `neon skills`, `neon mcp` y Neon Auth no son prerrequisitos; T2 fue retirado y la autenticación elegida es Firebase.
-
-## Verificación reproducible, solo lectura
-
-```bash
-neon --version
-neon projects get cool-mouse-83825858 --output json
-neon branches list --project-id cool-mouse-83825858 --output json
-neon databases list --project-id cool-mouse-83825858 --branch production --output json
-neon api /projects/cool-mouse-83825858/endpoints --method GET --output json
-git check-ignore .neon .env .env.production credentials.json .config/neon/credentials.json
-git status --short --ignored
-```
-
-Se verificaron los comandos anteriores y `link`; todos los comandos de inventario finalizaron con código 0. También pasaron `git diff --check`, la revisión de enlaces locales, las excepciones de `.gitignore` y un escaneo de patrones de credenciales en los archivos a publicar; no se incluyeron archivos de autenticación. La autenticación inicial caducó esperando consentimiento; un segundo login guardó las credenciales y permitió las consultas. El CLI reabrió un consentimiento adicional después de «Auth complete»; se canceló ese proceso redundante. `neon endpoints list` no existe en 4.16.0: para endpoints se verificó la llamada GET indicada arriba.
-
-## Estado de aceptación
-
-- [x] CLI fijado, instalado y vinculación online verificada.
-- [x] Inventario técnico de proyecto, rama, DB, versión y región verificado.
-- [x] Dueño de la cuenta confirmado.
-- [ ] Suplente nombrado y registrado.
-- [x] Exclusiones de secretos preparadas y comprobadas; autenticación fuera del repo.
-- [x] Desarrollo local sin Neon documentado.
-- [x] Inventario publicado en [wiki](https://github.com/GreenITESO-Proyecto-Integrador/GreenITESO-Infra/wiki/Neon-inventario). El usuario hizo público el repositorio para habilitarlo.
-
-T1 permanece abierto únicamente por el nombramiento del suplente.
+CLI/inventario técnico y documentación local: completo. Suplente, proceso de tres equipos, conexión CI y release path: pendientes. T1 permanece abierto.

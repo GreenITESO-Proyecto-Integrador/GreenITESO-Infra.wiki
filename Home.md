@@ -1,16 +1,14 @@
 # GreenITESO Infra
 
-Estado operativo revisado el 2026-09-14. Para programar con la base de datos,
-empieza por el [recorrido local de Backend](https://github.com/GreenITESO-Proyecto-Integrador/GreenITESO-Backend/blob/dev/docs/database-walkthrough.md):
-PostgreSQL 18 en Docker, sin cuenta ni credenciales Neon.
+Estado revisado el **2026-09-24**. La documentación complementaria revisada para esta actualización está en el [snapshot inmutable del repositorio Infra](https://github.com/GreenITESO-Proyecto-Integrador/GreenITESO-Infra/tree/3f66603fbff2ce3c15f8a58bb966cb289403dbd0/neon-db/docs); esos cambios todavía no están en Infra `main`.
 
-- [Ambientes Neon y estado de integración — T3](Neon-ambientes)
-- [Inventario Neon y CLI — T1](Neon-inventario)
+- [Ambientes Neon y CI/CD — T3/T15](Neon-ambientes)
+- [Inventario Neon y tooling — T1](Neon-inventario)
 - [Flujo de migraciones entre equipos — T10](Flujo-de-migraciones)
-- [Cuotas y presupuesto — T6; mediciones pendientes](Neon-cuotas)
-- [Recuperación — T8; ensayo histórico pendiente](Recuperacion-Neon)
+- [Cuotas y presupuesto — T6](Neon-cuotas)
+- [Recuperación Neon — T8](Recuperacion-Neon)
+- [Recorrido local de Backend](https://github.com/GreenITESO-Proyecto-Integrador/GreenITESO-Backend/blob/dev/docs/database-walkthrough.md) (PostgreSQL 18 en Docker, sin credenciales Neon)
 
-Neon tiene dev/staging/production. Git usa dev/preprod/prod; no confundir ramas
-Git, GitHub Environments y ramas Neon. El CD sigue pendiente y no se habilitó
-para el video. Suplente, aceptación cloud/production, recuperación y mediciones
-conservan pendientes explícitos en sus tickets.
+El objetivo son tres ambientes: Git/GitHub `dev` → Neon `dev`, `preprod` → `staging` y `main` → `production`. El inventario de Backend del 2026-09-10 registró la rama Git `main` y cuatro workflows de despliegue; la consulta del 2026-09-24 ya no la encontró. El momento y causa del cambio son desconocidos y deben reconciliarse antes de activar el release path ([Infra #15](https://github.com/GreenITESO-Proyecto-Integrador/GreenITESO-Infra/issues/15)). Los borradores Backend [#30](https://github.com/GreenITESO-Proyecto-Integrador/GreenITESO-Backend/pull/30) (migraciones), [#33](https://github.com/GreenITESO-Proyecto-Integrador/GreenITESO-Backend/pull/33) (catálogo/demo), [#34](https://github.com/GreenITESO-Proyecto-Integrador/GreenITESO-Backend/pull/34) (verificador) y [#99](https://github.com/GreenITESO-Proyecto-Integrador/GreenITESO-Backend/pull/99) (frontera fecha local UTC/Mexico City) siguen sin fusionar. Esta actualización no autorizó ni ejecutó una migración a production.
+
+Pendientes principales: resolver por qué `main`/`test` no aparecen en la consulta actual; verificar/deshabilitar la ruta `prod` y otros workflows/triggers legacy antes de crear o usar `main`, que debe partir de un commit revisado; nombrar suplente Neon; configurar secretos aprobados; completar aislamiento negativo de roles; investigar quién/workflow aplicó `feed`/`notifications` a dev/staging el 2026-09-24; hacer un ensayo PITR en rama desechable con datos sintéticos aprobados; resolver decisiones de Producto; configurar/verificar GCP antes de habilitar Cloud Run.
