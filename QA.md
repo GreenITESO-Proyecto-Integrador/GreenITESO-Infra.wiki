@@ -10,6 +10,13 @@ El [hub de evidencia](https://lab.fernandoramos.work/) reúne video en español,
 
 La fecha identifica cuándo se evaluó el producto; la evidencia se publicó el 2 de octubre. Un nuevo merge no actualiza automáticamente esos resultados: requiere una ejecución con su propio SHA y procedencia.
 
+## Matriz y cobertura
+
+- [Matriz completa de los 31 casos](QA-matriz-2026-10-01), con expectativa, resultado, capa, rol y evidencia.
+- [Cobertura pendiente](QA-cobertura-pendiente): login Entra, refresh, logout y otras áreas, separadas de resultados ejecutados.
+
+El video principal se publicó también como edición **1.25× de unos 7:52**, con tono de voz conservado y capítulos/subtítulos ajustados. La edición cambia el ritmo de presentación; no cambia resultados ni revisiones del producto.
+
 ## Cómo usar la evidencia
 
 1. Abrir el video o un clip para observar el escenario.

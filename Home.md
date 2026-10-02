@@ -21,3 +21,5 @@ Pendientes principales: resolver por qué `main`/`test` no aparecen en la consul
 - [Propuesta para el avance del 9 y MVP del 16](Plan-avance-2026-10-09), pendiente de discusión/priorización con el equipo.
 
 El hub es una publicación estática de pruebas locales con datos sintéticos; no demuestra despliegue del producto, acceso Microsoft Entra ni actualización de Neon. La documentación de infraestructura anterior conserva su fecha del 24 de septiembre: sus pendientes y estados históricos deben contrastarse con GitHub antes de operar.
+
+Matriz replicada: [31 casos ejecutados](QA-matriz-2026-10-01) · [Cobertura pendiente, incluido inicio de sesión](QA-cobertura-pendiente). El video principal está disponible a 1.25× (~7:52).
