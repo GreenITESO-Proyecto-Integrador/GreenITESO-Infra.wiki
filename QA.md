@@ -1,5 +1,15 @@
 # QA y evidencia de GreenITESO
 
+Última ejecución publicada: **9 de octubre de 2026**. Publicación: **16 de octubre de 2026**.
+
+- [Estado, versiones y límites](QA-estado-2026-10-09)
+- [Matriz completa de 279 entradas](QA-matriz-2026-10-09) · [Resumen por módulo](QA-resumen-2026-10-09) · [8 fallos funcionales](QA-pendientes-2026-10-09)
+- [Hub actualizado y video de 7:13](https://lab.ferramos.com/) · [Resultados con filtros](https://lab.ferramos.com/matrix.html)
+
+245 PASS, 19 FAIL, 14 NOT RUN y 1 PRIOR VERIFIED. Los FAIL incluyen 8 fallos funcionales y 11 tests frontend. 697 tests backend aprobados; build frontend correcto. Esta evidencia local no certifica despliegue ni funcionamiento del producto del 16 de octubre.
+
+## Archivo del 1 de octubre de 2026
+
 El [hub de evidencia](https://lab.fernandoramos.work/) reúne video en español, capítulos, clips de escenarios, resultados y respuestas seleccionadas de pruebas. Es una publicación estática de evidencia, independiente de la aplicación GreenITESO: poder abrir ese sitio no demuestra despliegue del backend, actualización de Neon ni acceso institucional al producto.
 
 ## Recorridos registrados

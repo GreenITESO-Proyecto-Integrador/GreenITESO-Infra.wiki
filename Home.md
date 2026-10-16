@@ -1,5 +1,11 @@
 # GreenITESO Infra
 
+## QA publicado · 16 de octubre de 2026
+
+Último recorrido publicado: **9 de octubre**. [Estado y versiones](QA-estado-2026-10-09) · [Matriz completa](QA-matriz-2026-10-09) · [Resumen por módulo](QA-resumen-2026-10-09) · [Hub y video actualizados](https://lab.ferramos.com/).
+
+279 entradas: 245 PASS, 19 FAIL, 14 NOT RUN y 1 PRIOR VERIFIED. Los fallos incluyen 8 problemas funcionales y 11 tests frontend. Evidencia local con datos sintéticos; no es una nueva prueba del 16 ni una validación de producción. Se conserva arriba la documentación histórica con su fecha original.
+
 Estado revisado el **2026-09-24**. La documentación complementaria revisada para esta actualización está en el [snapshot inmutable del repositorio Infra](https://github.com/GreenITESO-Proyecto-Integrador/GreenITESO-Infra/tree/3f66603fbff2ce3c15f8a58bb966cb289403dbd0/neon-db/docs); esos cambios todavía no están en Infra `main`.
 
 - [Ambientes Neon y CI/CD — T3/T15](Neon-ambientes)
