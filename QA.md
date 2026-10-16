@@ -1,5 +1,7 @@
 # QA y evidencia de GreenITESO
 
+[Acceso alternativo al hub y video](https://greeniteso-qa-lab-current.lfernando-rramos.workers.dev/) si el DNS de tu red todavía no resuelve `lab.ferramos.com`.
+
 Última ejecución publicada: **9 de octubre de 2026**. Publicación: **16 de octubre de 2026**.
 
 - [Estado, versiones y límites](QA-estado-2026-10-09)
