@@ -2,6 +2,17 @@
 
 [Acceso alternativo al hub y video](https://greeniteso-qa-lab-current.lfernando-rramos.workers.dev/) si el DNS de tu red todavía no resuelve `lab.ferramos.com`.
 
+## Revisión de publicación, backlog y PRs · 19 de octubre de 2026 (CDMX)
+
+- El hub está accesible: la página devolvió HTTP 200 y el MP4 respondió HTTP 206 a una petición por rango; el PDF y el snapshot JSON devolvieron HTTP 200. Esto verifica la entrega de archivos estáticos, no el producto GreenITESO.
+- El hub sigue describiendo la ejecución del 9 de octubre, publicada el 16. No se repitió el recorrido de la aplicación en esta revisión; las cifras y fallos abajo siguen siendo evidencia fechada del 9 de octubre.
+- Los heads consultados fueron Backend `d4394d0`, Frontend `0af133e` e Infra `be85433`. El Backend documenta el despliegue Cloud Run como opt-in; la última lectura registrada en esa guía encontró `CLOUD_DEPLOYMENT_ENABLED` sin configurar el 1 de octubre. No se encontró evidencia aquí de despliegue nuevo del producto.
+- En el GitHub Project **GreenITESO** (#1), DB T1, T4–T6 y T9–T16 siguen en **In progress**; T2, T3, T7 y T8 están en **Done**. El pipeline de migraciones de despliegue es T15 y sigue sin cerrar. [Abrir T15](https://github.com/GreenITESO-Proyecto-Integrador/GreenITESO-Infra/issues/15) · [Flujo de tres equipos T10](https://github.com/GreenITESO-Proyecto-Integrador/GreenITESO-Infra/issues/10).
+- PRs Backend abiertos al revisar: [#192](https://github.com/GreenITESO-Proyecto-Integrador/GreenITESO-Backend/pull/192) tiene cambios solicitados; [#194](https://github.com/GreenITESO-Proyecto-Integrador/GreenITESO-Backend/pull/194) y [#195](https://github.com/GreenITESO-Proyecto-Integrador/GreenITESO-Backend/pull/195) requieren revisión; [#159](https://github.com/GreenITESO-Proyecto-Integrador/GreenITESO-Backend/pull/159) también conserva cambios solicitados. No había PRs abiertos en Frontend ni Infra.
+- La propuesta de protocolo de peer testing está en [GreenITESO-Testing PR #1](https://github.com/GreenITESO-Proyecto-Integrador/GreenITESO-Testing/pull/1). Está marcada como propuesta y requiere acuerdo de los tres equipos.
+
+Esta revisión no ejecutó pruebas de aplicación, migraciones ni cambios en Neon. Antes de mostrar una nueva afirmación de funcionamiento, ejecutar y documentar los casos sobre los SHAs actuales. La guía de despliegue de Backend y el estado del Project son fuentes operativas; no convertir el snapshot histórico en una aceptación actual.
+
 Última ejecución publicada: **9 de octubre de 2026**. Publicación: **16 de octubre de 2026**.
 
 - [Estado, versiones y límites](QA-estado-2026-10-09)
