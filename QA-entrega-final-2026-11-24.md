@@ -6,7 +6,7 @@ Pruebas cruzadas del Equipo 1 sobre identidad, acceso y clanes del Equipo 2. Se 
 
 [Hub de evidencia](https://lab.ferramos.com/) · [Resultados y capturas por caso](https://lab.ferramos.com/resultados/) · [CSV](https://lab.ferramos.com/resultados.csv) · [Video con capítulos y subtítulos](https://lab.ferramos.com/video/)
 
-[Metodología y uso de IA](https://github.com/GreenITESO-Proyecto-Integrador/GreenITESO-Testing/blob/bf8b3d3ab0eb79b79df550b462ee1d2e3120d01a/docs/qa-entrega-final-2026-11.md) · [Suite de Playwright y pytest](https://github.com/GreenITESO-Proyecto-Integrador/GreenITESO-Testing/tree/bf8b3d3ab0eb79b79df550b462ee1d2e3120d01a/release_qa) · [PR #16](https://github.com/GreenITESO-Proyecto-Integrador/GreenITESO-Testing/pull/16)
+[Metodología y uso de IA](https://github.com/GreenITESO-Proyecto-Integrador/GreenITESO-Testing/blob/0710033385b2e5d624bff355efe386fe6d2eaecb/docs/qa-entrega-final-2026-11.md) · [Suite de Playwright y pytest](https://github.com/GreenITESO-Proyecto-Integrador/GreenITESO-Testing/tree/0710033385b2e5d624bff355efe386fe6d2eaecb/release_qa) · [PR #16](https://github.com/GreenITESO-Proyecto-Integrador/GreenITESO-Testing/pull/16)
 
 ## Reejecuciones y ambientes
 
