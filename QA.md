@@ -1,5 +1,11 @@
 # QA y evidencia de GreenITESO
 
+## QA de la entrega final · 24 de noviembre de 2026
+
+Pruebas cruzadas del Equipo 1 sobre identidad, acceso y clanes del Equipo 2. De 30 casos, 25 se aprobaron, 3 fallaron y 2 quedaron parciales.
+
+[Matriz final y pendientes de producción](QA-entrega-final-2026-11-24) · [Hub con capturas y video](https://lab.ferramos.com/)
+
 [Acceso alternativo al hub y video](https://greeniteso-qa-lab-current.lfernando-rramos.workers.dev/) si el DNS de tu red todavía no resuelve `lab.ferramos.com`.
 
 ## Revisión de publicación, backlog y PRs · 19 de octubre de 2026 (CDMX)
@@ -26,7 +32,7 @@ No se ejecutaron pruebas contra un ambiente desplegado ni migraciones; la suite 
 
 Esta actualización registra dos revisiones independientes aprobadas, dos corridas de 33 pruebas del candidato en PostgreSQL 18 efímero y lectura agregada. No se validó un ambiente desplegado ni se publicó un nuevo recorrido del producto.
 
-Última ejecución publicada: **9 de octubre de 2026**. Publicación: **16 de octubre de 2026**.
+Ejecución del **9 de octubre de 2026**. Publicación: **16 de octubre de 2026**.
 
 - [Estado, versiones y límites](QA-estado-2026-10-09)
 - [Matriz completa de 279 entradas](QA-matriz-2026-10-09) · [Resumen por módulo](QA-resumen-2026-10-09) · [8 fallos funcionales](QA-pendientes-2026-10-09)
